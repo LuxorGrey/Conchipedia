@@ -7,6 +7,8 @@ import './styles/index.css'
 
 document.documentElement.dataset.theme =
   localStorage.getItem('conchipedia-theme') ?? 'light'
+document.documentElement.dataset.palette =
+  localStorage.getItem('conchipedia-palette') ?? 'sage'
 
 const updateSW = registerSW({
   onRegisteredSW(_url, registration) {

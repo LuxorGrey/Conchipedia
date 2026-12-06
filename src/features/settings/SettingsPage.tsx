@@ -6,7 +6,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createBackup, mergeBackup, parseBackup } from './backup'
 
 type Theme = 'light' | 'dark' | 'system'
+type Palette = 'sage' | 'blue' | 'sand'
 const THEME_KEY = 'conchipedia-theme'
+const PALETTE_KEY = 'conchipedia-palette'
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
@@ -20,7 +22,14 @@ export function SettingsPage() {
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem(THEME_KEY) as Theme | null) ?? 'light'
   )
+  const [palette, setPalette] = useState<Palette>(
+    () => (localStorage.getItem(PALETTE_KEY) as Palette | null) ?? 'sage'
+  )
   useEffect(() => applyTheme(theme), [theme])
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette
+    localStorage.setItem(PALETTE_KEY, palette)
+  }, [palette])
   function exportBackup() {
     const blob = new Blob([createBackup(library.data ?? [])], {
       type: 'application/json'
@@ -60,7 +69,32 @@ export function SettingsPage() {
       <p className="page-intro">Haz que Conchipedia se sienta como tuya.</p>
       <Card className="settings-card">
         <h2>Aspecto</h2>
-        <p>Elige cómo quieres ver la aplicación.</p>
+        <p>Elige los colores que te resulten más cómodos.</p>
+        <div
+          className="palette-options"
+          role="group"
+          aria-label="Estilo de color"
+        >
+          {(
+            [
+              ['sage', 'Salvia'],
+              ['blue', 'Azul tranquilo'],
+              ['sand', 'Arena']
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`palette-choice palette-choice--${value}`}
+              aria-pressed={palette === value}
+              onClick={() => setPalette(value)}
+            >
+              <span className="palette-choice__swatch" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="settings-label">Luminosidad</p>
         <div
           className="settings-options"
           role="group"

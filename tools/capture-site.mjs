@@ -70,6 +70,26 @@ try {
   await page.getByRole('link', { name: 'Inicio' }).click()
   await page.getByRole('heading', { name: 'Ejemplo de película' }).waitFor()
   await page.screenshot({ path: path.join(output, 'inicio-escritorio.png') })
+  await page.setViewportSize({ width: 390, height: 960 })
+  for (const [palette, theme, filename] of [
+    ['sage', 'light', 'estilo-salvia-movil.png'],
+    ['blue', 'light', 'estilo-azul-movil.png'],
+    ['sand', 'light', 'estilo-arena-movil.png'],
+    ['sage', 'dark', 'estilo-oscuro-movil.png']
+  ]) {
+    await page.evaluate(
+      ({ palette, theme }) => {
+        document.documentElement.dataset.palette = palette
+        document.documentElement.dataset.theme = theme
+      },
+      { palette, theme }
+    )
+    await page.screenshot({ path: path.join(output, filename) })
+  }
+  await page.setViewportSize({ width: 1200, height: 800 })
+  await page.screenshot({
+    path: path.join(output, 'estilo-oscuro-escritorio.png')
+  })
   console.log(`Capturas guardadas en ${output}`)
 } finally {
   await browser.close()
