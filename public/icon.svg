@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Libreta de cine y palomitas de Conchipedia">
+  <rect width="128" height="128" rx="28" fill="#6b2035"/>
+  <rect x="26" y="27" width="69" height="77" rx="10" fill="#fff8ed"/>
+  <path d="M38 27v77" stroke="#e87569" stroke-width="8"/>
+  <path d="M48 43h31M48 52h20" stroke="#d7b8ad" stroke-width="4" stroke-linecap="round"/>
+  <path d="M47 88c11-8 22-8 33 0" fill="none" stroke="#6b2035" stroke-width="3" stroke-linecap="round"/>
+  <path d="M59 66h35l-5 29H65z" fill="#e87569" stroke="#6b2035" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M70 67l3 27M83 67l-3 27" stroke="#fff8ed" stroke-width="5"/>
+  <path d="M59 65c-7-2-8-12-1-15 2-1 5-1 7 0 1-7 12-10 16-3 7-3 14 2 13 9 8 4 5 13-3 14H63z" fill="#fff1bb" stroke="#6b2035" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="68" cy="55" r="3" fill="#e87569"/>
+  <circle cx="82" cy="53" r="3" fill="#e87569"/>
+</svg>
