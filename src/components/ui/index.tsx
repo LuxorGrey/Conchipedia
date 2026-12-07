@@ -17,7 +17,11 @@ import {
   type ReactNode
 } from 'react'
 import { PLATFORMS } from '../../constants/platforms'
-import { tmdbCatalog } from '../../services/tmdb/client'
+import {
+  mediaLength,
+  tmdbCatalog,
+  type TmdbDetails
+} from '../../services/tmdb/client'
 import type { MediaSummary } from '../../types/media'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -84,7 +88,13 @@ export function Card({
   return <article className={`card ${className}`} {...props} />
 }
 
-export function MediaCard({ media }: { media: MediaSummary }) {
+export function MediaCard({
+  media,
+  details
+}: {
+  media: MediaSummary
+  details?: TmdbDetails
+}) {
   const poster = tmdbCatalog.image(media.posterPath)
   return (
     <Card className="media-card">
@@ -101,6 +111,10 @@ export function MediaCard({ media }: { media: MediaSummary }) {
           {media.year ?? 'Año no disponible'} ·{' '}
           {media.mediaType === 'movie' ? 'Película' : 'Serie'}
         </span>
+        <span className="media-card__rating">
+          ★ {media.voteAverage.toFixed(1)} / 10 · TMDB
+        </span>
+        <span>{mediaLength(media.mediaType, details)}</span>
       </div>
     </Card>
   )
@@ -168,34 +182,44 @@ export function StarRating({
   label?: string
 }) {
   return (
-    <label className="field-label star-rating">
-      {label}
+    <div className="field-label star-rating" role="group" aria-label={label}>
+      <span>{label}</span>
       <span className="star-rating__controls">
-        <span className="star-rating__stars" aria-hidden="true">
-          {Array.from({ length: 5 }, (_, index) =>
-            value >= index + 1 ? (
-              <Star key={index} fill="currentColor" />
-            ) : value >= index + 0.5 ? (
-              <StarHalf key={index} fill="currentColor" />
-            ) : (
-              <Star key={index} />
-            )
-          )}
+        <span className="star-rating__stars">
+          {Array.from({ length: 5 }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className="star-rating__button"
+              aria-label={`${index + 1} ${index === 0 ? 'estrella' : 'estrellas'}`}
+              aria-pressed={value === index + 1}
+              onClick={() => onChange(index + 1)}
+            >
+              {value >= index + 1 ? (
+                <Star fill="currentColor" />
+              ) : value >= index + 0.5 ? (
+                <StarHalf fill="currentColor" />
+              ) : (
+                <Star />
+              )}
+            </button>
+          ))}
         </span>
         <select
-          className="input"
+          className="input star-rating__precision"
+          aria-label={`Precisar ${label.toLowerCase()}`}
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
         >
           <option value="0">Sin puntuar</option>
           {Array.from({ length: 10 }, (_, index) => (
             <option key={index} value={(index + 1) / 2}>
-              {((index + 1) / 2).toLocaleString('es-ES')} de 5
+              {((index + 1) / 2).toLocaleString('es-ES')} / 5
             </option>
           ))}
         </select>
       </span>
-    </label>
+    </div>
   )
 }
 

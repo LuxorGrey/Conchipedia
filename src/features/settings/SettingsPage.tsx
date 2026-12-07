@@ -4,6 +4,12 @@ import { libraryStorage } from '../../services/storage/library'
 import { useLibrary, LIBRARY_KEY } from '../library/useLibrary'
 import { useQueryClient } from '@tanstack/react-query'
 import { createBackup, mergeBackup, parseBackup } from './backup'
+import {
+  REGIONS,
+  setCatalogRegion,
+  useCatalogRegion,
+  type CatalogRegion
+} from '../../services/tmdb/region'
 
 type Theme = 'light' | 'dark' | 'system'
 type Palette = 'sage' | 'blue' | 'sand'
@@ -19,6 +25,7 @@ export function SettingsPage() {
   const library = useLibrary()
   const client = useQueryClient()
   const [backupMessage, setBackupMessage] = useState('')
+  const region = useCatalogRegion()
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem(THEME_KEY) as Theme | null) ?? 'light'
   )
@@ -118,6 +125,29 @@ export function SettingsPage() {
           ))}
         </div>
       </Card>
+      <Card className="settings-card catalog-region-card">
+        <h2>País del catálogo</h2>
+        <p>
+          Por defecto mostramos títulos que se pueden ver en España. Cambia el
+          país solo si quieres consultar otro catálogo.
+        </p>
+        <label className="field-label">
+          País para plataformas y disponibilidad
+          <select
+            className="input"
+            value={region}
+            onChange={(event) =>
+              setCatalogRegion(event.target.value as CatalogRegion)
+            }
+          >
+            {REGIONS.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </Card>
       <Card className="settings-card backup-card">
         <h2>Copia de seguridad</h2>
         <p>
@@ -162,8 +192,8 @@ export function SettingsPage() {
           >
             TMDB
           </a>
-          . La disponibilidad para España procede de sus datos de JustWatch y
-          puede variar.
+          . La disponibilidad por país procede de sus datos de JustWatch y puede
+          variar.
         </p>
         <p lang="en">
           This product uses the TMDB API but is not endorsed or certified by

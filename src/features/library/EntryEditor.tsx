@@ -25,6 +25,12 @@ export function EntryEditor({
     entry?.platformId ?? null
   )
   const [rating, setRating] = useState(entry?.rating ?? 0)
+  const [runtimeMinutes, setRuntimeMinutes] = useState(
+    entry?.runtimeMinutes?.toString() ?? ''
+  )
+  const [episodeCount, setEpisodeCount] = useState(
+    entry?.episodeCount?.toString() ?? ''
+  )
   const [watchedAt, setWatchedAt] = useState(
     entry?.watchedAt?.slice(0, 10) ?? ''
   )
@@ -51,6 +57,14 @@ export function EntryEditor({
       status,
       platformId,
       rating: rating || null,
+      runtimeMinutes:
+        mediaType === 'movie' && runtimeMinutes
+          ? Number(runtimeMinutes)
+          : base.runtimeMinutes,
+      episodeCount:
+        mediaType === 'tv' && episodeCount
+          ? Number(episodeCount)
+          : (base.episodeCount ?? null),
       watchedAt: status === 'seen' ? watchedAt || now.slice(0, 10) : null,
       genres: genres
         .split(',')
@@ -147,6 +161,27 @@ export function EntryEditor({
             </select>
           </label>
         </div>
+        {mediaType === 'movie' ? (
+          <Input
+            label="Duración en minutos (opcional)"
+            type="number"
+            min="1"
+            max="1000"
+            inputMode="numeric"
+            value={runtimeMinutes}
+            onChange={(event) => setRuntimeMinutes(event.target.value)}
+          />
+        ) : (
+          <Input
+            label="Número de capítulos (opcional)"
+            type="number"
+            min="1"
+            max="10000"
+            inputMode="numeric"
+            value={episodeCount}
+            onChange={(event) => setEpisodeCount(event.target.value)}
+          />
+        )}
         {status === 'seen' && (
           <>
             <Input
@@ -155,13 +190,13 @@ export function EntryEditor({
               value={watchedAt}
               onChange={(event) => setWatchedAt(event.target.value)}
             />
-            <StarRating
-              value={rating}
-              onChange={setRating}
-              label="Tu puntuación (opcional)"
-            />
           </>
         )}
+        <StarRating
+          value={rating}
+          onChange={setRating}
+          label="Tu puntuación (opcional)"
+        />
         <Input
           label="Géneros, separados por comas"
           value={genres}

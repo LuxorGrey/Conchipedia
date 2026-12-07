@@ -69,7 +69,12 @@ function isLibraryEntry(value: unknown): value is LibraryEntry {
     (item.watchedAt === null || typeof item.watchedAt === 'string') &&
     (item.platformId === null || typeof item.platformId === 'number') &&
     typeof item.favorite === 'boolean' &&
-    (item.runtimeMinutes === null || typeof item.runtimeMinutes === 'number')
+    (item.runtimeMinutes === null || typeof item.runtimeMinutes === 'number') &&
+    (item.episodeCount === undefined ||
+      item.episodeCount === null ||
+      (typeof item.episodeCount === 'number' &&
+        Number.isSafeInteger(item.episodeCount) &&
+        item.episodeCount > 0))
   )
 }
 

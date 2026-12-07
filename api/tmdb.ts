@@ -8,8 +8,14 @@ const ALLOWED_PARAMS = new Set([
   'with_watch_providers',
   'watch_region',
   'with_watch_monetization_types',
-  'query'
+  'query',
+  'first_air_date.gte',
+  'first_air_date.lte',
+  'vote_count.gte',
+  'append_to_response',
+  'include_video_language'
 ])
+const ALLOWED_REGIONS = new Set(['ES', 'PT', 'FR', 'GB', 'US'])
 
 export default async function handler(
   req: IncomingMessage,
@@ -34,14 +40,20 @@ export default async function handler(
   }
   const upstream = new URL(`https://api.themoviedb.org/3${path}`)
   upstream.searchParams.set('language', 'es-ES')
-  if (path.includes('/watch/providers'))
-    upstream.searchParams.set('watch_region', 'ES')
   for (const [key, value] of input.searchParams) {
     if (ALLOWED_PARAMS.has(key)) upstream.searchParams.set(key, value)
   }
   if (
     upstream.searchParams.get('watch_region') &&
-    upstream.searchParams.get('watch_region') !== 'ES'
+    !ALLOWED_REGIONS.has(upstream.searchParams.get('watch_region') ?? '')
+  ) {
+    res.writeHead(400).end()
+    return
+  }
+  if (
+    upstream.searchParams.has('append_to_response') &&
+    (path.includes('/watch/providers') ||
+      upstream.searchParams.get('append_to_response') !== 'videos')
   ) {
     res.writeHead(400).end()
     return

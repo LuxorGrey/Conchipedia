@@ -1,30 +1,141 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   Button,
   EmptyState,
-  MediaCard,
   PlatformSelector,
   SearchInput,
-  Skeleton
+  Skeleton,
+  StarRating
 } from '../../components/ui'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { CatalogError, tmdbCatalog } from '../../services/tmdb/client'
+import {
+  CatalogError,
+  hasAvailability,
+  mediaLength,
+  tmdbCatalog,
+  trailerUrl,
+  type Provider
+} from '../../services/tmdb/client'
+import { regionName, useCatalogRegion } from '../../services/tmdb/region'
 import type { MediaSummary, MediaType } from '../../types/media'
+import { useLibrary, useSaveEntry } from '../library/useLibrary'
+import { CatalogTile } from './CatalogTile'
 
 type TypeFilter = MediaType | 'all'
 
+function SuggestionDetails({ media }: { media: MediaSummary }) {
+  const details = useQuery({
+    queryKey: ['media-details', media.mediaType, media.id],
+    queryFn: () => tmdbCatalog.details(media.mediaType, media.id),
+    staleTime: 30 * 60 * 1000
+  })
+  const trailer = trailerUrl(details.data)
+  return (
+    <>
+      <span className="suggestion__length">
+        {mediaLength(media.mediaType, details.data)}
+      </span>
+      {trailer && (
+        <a
+          className="trailer-link"
+          href={trailer}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Ver tráiler de ${media.title}`}
+        >
+          Ver tráiler ↗
+        </a>
+      )}
+    </>
+  )
+}
+
 export function SearchPage() {
+  const region = useCatalogRegion()
+  const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
   const debounced = useDebouncedValue(query.trim())
   const [type, setType] = useState<TypeFilter>('all')
   const [platforms, setPlatforms] = useState<number[]>([])
   const [minRating, setMinRating] = useState(0)
   const [page, setPage] = useState(1)
+  const library = useLibrary()
+  const save = useSaveEntry()
+  const [saveError, setSaveError] = useState('')
   const enabled = debounced.length >= 2 || platforms.length > 0
+  function cachedSearch(kind: MediaType, searchPage: number) {
+    return queryClient.ensureQueryData({
+      queryKey: ['tmdb-search', debounced, kind, searchPage],
+      queryFn: () => tmdbCatalog.search(debounced, kind, searchPage),
+      staleTime: 15 * 60 * 1000
+    })
+  }
+  const suggestions = useQuery({
+    queryKey: ['suggestions', debounced, type, region],
+    enabled: debounced.length >= 2,
+    staleTime: 15 * 60 * 1000,
+    queryFn: async () => {
+      const kinds: MediaType[] = type === 'all' ? ['movie', 'tv'] : [type]
+      const pages = await Promise.all(
+        kinds.map((kind) => cachedSearch(kind, 1))
+      )
+      const matches = pages.flatMap((result) => result.results)
+      const checked = await Promise.all(
+        matches.map(async (media) => {
+          const response = await queryClient.ensureQueryData({
+            queryKey: ['providers', media.mediaType, media.id],
+            queryFn: () => tmdbCatalog.providers(media.mediaType, media.id),
+            staleTime: 15 * 60 * 1000
+          })
+          return { media, providers: response.results[region] }
+        })
+      )
+      return checked
+        .filter((item) => hasAvailability(item.providers))
+        .slice(0, 6)
+    }
+  })
+  function providerNames(providers: Provider[] | undefined) {
+    return [
+      ...new Set((providers ?? []).map((provider) => provider.provider_name))
+    ].join(', ')
+  }
+  async function addToLibrary(media: MediaSummary, platformId: number | null) {
+    const now = new Date().toISOString()
+    try {
+      setSaveError('')
+      const details = await queryClient
+        .ensureQueryData({
+          queryKey: ['media-details', media.mediaType, media.id],
+          queryFn: () => tmdbCatalog.details(media.mediaType, media.id),
+          staleTime: 30 * 60 * 1000
+        })
+        .catch(() => null)
+      await save.mutateAsync({
+        key: `${media.mediaType}:${media.id}`,
+        media,
+        status: 'watchlist',
+        rating: null,
+        opinion: '',
+        notes: '',
+        genres: details?.genres?.map((genre) => genre.name) ?? [],
+        watchedAt: null,
+        platformId,
+        favorite: false,
+        runtimeMinutes:
+          details?.runtime ?? details?.episode_run_time?.[0] ?? null,
+        episodeCount: details?.number_of_episodes ?? null,
+        createdAt: now,
+        updatedAt: now
+      })
+    } catch {
+      setSaveError('No se pudo añadir el título. Inténtalo otra vez.')
+    }
+  }
   const catalog = useQuery({
-    queryKey: ['catalog', debounced, type, platforms, minRating, page],
+    queryKey: ['catalog', debounced, type, platforms, minRating, page, region],
     enabled,
     refetchInterval: enabled ? 30 * 60 * 1000 : false,
     queryFn: async () => {
@@ -32,30 +143,38 @@ export function SearchPage() {
       const pages = await Promise.all(
         kinds.map((kind) =>
           debounced
-            ? tmdbCatalog.search(debounced, kind, page)
-            : tmdbCatalog.discover(kind, page, platforms)
+            ? cachedSearch(kind, page)
+            : tmdbCatalog.discover(kind, region, page, platforms)
         )
       )
-      let results = pages.flatMap((result) => result.results)
-      if (debounced && platforms.length) {
-        const available = await Promise.all(
-          results.map(async (media) => {
-            const providers = await tmdbCatalog.providers(
-              media.mediaType,
-              media.id
-            )
-            const es = providers.results.ES
-            return [
-              ...(es?.flatrate ?? []),
-              ...(es?.rent ?? []),
-              ...(es?.buy ?? [])
-            ].some((provider) => platforms.includes(provider.provider_id))
+      const results = pages.flatMap((result) => result.results)
+      const available = await Promise.all(
+        results.map(async (media) => {
+          const response = await queryClient.ensureQueryData({
+            queryKey: ['providers', media.mediaType, media.id],
+            queryFn: () => tmdbCatalog.providers(media.mediaType, media.id),
+            staleTime: 15 * 60 * 1000
           })
-        )
-        results = results.filter((_, index) => available[index])
-      }
+          const providers = response.results[region]
+          const offerings = [
+            ...(providers?.flatrate ?? []),
+            ...(providers?.rent ?? []),
+            ...(providers?.buy ?? [])
+          ]
+          return (
+            hasAvailability(providers) &&
+            (!platforms.length ||
+              offerings.some((provider) =>
+                platforms.includes(provider.provider_id)
+              ))
+          )
+        })
+      )
       return {
-        results: results.filter((media) => media.voteAverage >= minRating * 2),
+        results: results.filter(
+          (media, index) =>
+            available[index] && media.voteAverage >= minRating * 2
+        ),
         hasNext: pages.some((result) => result.total_pages > page)
       }
     }
@@ -82,12 +201,117 @@ export function SearchPage() {
     <div className="page">
       <div className="search-heading">
         <h1>Buscar</h1>
-        <p className="page-intro">Encuentra una historia para hoy.</p>
+        <p className="page-intro">
+          Encuentra una historia disponible en {regionName(region)}.
+        </p>
       </div>
-      <SearchInput
-        value={query}
-        onChange={(event) => updateQuery(event.target.value)}
-      />
+      <div className="search-autocomplete">
+        <SearchInput
+          value={query}
+          onChange={(event) => updateQuery(event.target.value)}
+          autoComplete="off"
+          aria-controls="title-suggestions"
+          aria-expanded={
+            debounced.length >= 2 && Boolean(suggestions.data?.length)
+          }
+        />
+        {query.trim() === debounced &&
+          debounced.length >= 2 &&
+          suggestions.data &&
+          suggestions.data.length > 0 && (
+            <div
+              className="suggestions"
+              id="title-suggestions"
+              aria-label="Títulos sugeridos"
+            >
+              {suggestions.data.map(({ media, providers }) => (
+                <div
+                  key={`${media.mediaType}:${media.id}`}
+                  className="suggestion"
+                >
+                  {media.posterPath ? (
+                    <img
+                      className="suggestion__poster"
+                      src={tmdbCatalog.image(media.posterPath)!}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="suggestion__poster poster-fallback">
+                      Sin portada
+                    </div>
+                  )}
+                  <Link
+                    className="suggestion__title"
+                    to={`/titulo/${media.mediaType}/${media.id}`}
+                  >
+                    {media.title}{' '}
+                    <small>
+                      {media.year ?? 'Año no disponible'} ·{' '}
+                      {media.mediaType === 'movie' ? 'Película' : 'Serie'}
+                    </small>
+                  </Link>
+                  <span className="suggestion__rating">
+                    ★ {media.voteAverage.toFixed(1)} / 10
+                  </span>
+                  <span className="suggestion__providers">
+                    {providerNames(providers?.flatrate)
+                      ? `Suscripción: ${providerNames(providers?.flatrate)}`
+                      : ''}
+                    {providerNames(providers?.rent)
+                      ? ` · Alquiler: ${providerNames(providers?.rent)}`
+                      : ''}
+                    {providerNames(providers?.buy)
+                      ? ` · Compra: ${providerNames(providers?.buy)}`
+                      : ''}
+                    {!providers
+                      ? `Disponibilidad en ${regionName(region)} no confirmada`
+                      : ![
+                            providers.flatrate,
+                            providers.rent,
+                            providers.buy
+                          ].some((group) => group?.length)
+                        ? `Sin disponibilidad registrada en ${regionName(region)}`
+                        : ''}
+                  </span>
+                  <SuggestionDetails media={media} />
+                  <button
+                    type="button"
+                    className="suggestion__add"
+                    disabled={
+                      save.isPending ||
+                      library.isPending ||
+                      library.data?.some(
+                        (entry) =>
+                          entry.key === `${media.mediaType}:${media.id}`
+                      )
+                    }
+                    onClick={() =>
+                      void addToLibrary(
+                        media,
+                        providers?.flatrate?.[0]?.provider_id ??
+                          providers?.rent?.[0]?.provider_id ??
+                          providers?.buy?.[0]?.provider_id ??
+                          null
+                      )
+                    }
+                  >
+                    {library.data?.some(
+                      (entry) => entry.key === `${media.mediaType}:${media.id}`
+                    )
+                      ? 'Añadida'
+                      : 'Añadir a pendientes'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+      </div>
+      {saveError && (
+        <p role="alert" className="form-error">
+          {saveError}
+        </p>
+      )}
       <div className="catalog-filters">
         <label className="field-label">
           Tipo
@@ -96,23 +320,16 @@ export function SearchPage() {
             value={type}
             onChange={(event) => updateType(event.target.value as TypeFilter)}
           >
-            <option value="all">Películas y series</option>
+            <option value="all">Todos</option>
             <option value="movie">Películas</option>
             <option value="tv">Series</option>
           </select>
         </label>
-        <label className="field-label">
-          Valoración general
-          <select
-            className="input"
-            value={minRating}
-            onChange={(event) => updateRating(Number(event.target.value))}
-          >
-            <option value="0">Todas</option>
-            <option value="3">3 o más</option>
-            <option value="4">4 o más</option>
-          </select>
-        </label>
+        <StarRating
+          value={minRating}
+          onChange={updateRating}
+          label="Valoración general mínima"
+        />
       </div>
       <div className="search-platforms">
         <h2>Plataformas</h2>
@@ -166,13 +383,10 @@ export function SearchPage() {
         <>
           <div className="catalog-grid">
             {catalog.data.results.map((media: MediaSummary) => (
-              <Link
+              <CatalogTile
                 key={`${media.mediaType}:${media.id}`}
-                to={`/titulo/${media.mediaType}/${media.id}`}
-                aria-label={`Ver ${media.title}`}
-              >
-                <MediaCard media={media} />
-              </Link>
+                media={media}
+              />
             ))}
           </div>
           <div className="pagination">

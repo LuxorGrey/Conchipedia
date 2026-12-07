@@ -433,13 +433,9 @@ button:disabled {
 }
 .tabs {
   display: flex;
-  overflow: auto;
+  flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 5px;
-  scrollbar-width: none;
-}
-.tabs::-webkit-scrollbar {
-  display: none;
+  padding-bottom: 8px;
 }
 .tabs button {
   white-space: nowrap;
@@ -600,6 +596,45 @@ button:disabled {
   color: var(--muted);
   font-size: 0.92rem;
 }
+.media-card .media-card__rating {
+  color: var(--wine);
+  font-weight: 700;
+}
+.catalog-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.catalog-tile > a:first-child {
+  flex: 1;
+}
+.catalog-tile .media-card {
+  width: 100%;
+  height: 100%;
+}
+.trailer-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--wine);
+  background: var(--surface);
+  font-weight: 700;
+}
+.catalog-tile .trailer-link,
+.catalog-tile .trailer-unavailable {
+  margin-top: 8px;
+}
+.trailer-unavailable {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 .star-rating {
   color: var(--ink);
 }
@@ -613,6 +648,23 @@ button:disabled {
   display: inline-flex;
   color: #d77c30;
   gap: 2px;
+}
+.star-rating__button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
+.star-rating__button:hover,
+.star-rating__button:focus-visible {
+  background: var(--soft);
+}
+.star-rating__precision {
+  min-width: 125px;
 }
 .dialog-backdrop {
   position: fixed;
@@ -798,6 +850,17 @@ button:disabled {
   font-weight: 800;
   margin-bottom: 8px;
 }
+.rating-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #d77c30 !important;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.rating-stars svg {
+  width: 19px;
+  height: 19px;
+}
 .library-card__rating span {
   color: var(--muted);
   font-weight: 400;
@@ -815,7 +878,7 @@ button:disabled {
   margin-top: 12px;
 }
 .library-card__actions .button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 12px;
   font-size: 0.9rem;
 }
@@ -824,6 +887,7 @@ button:disabled {
   justify-content: space-between;
   align-items: start;
   gap: 15px;
+  margin-bottom: 26px;
 }
 .page-title-row h1 {
   margin-bottom: 9px;
@@ -836,6 +900,28 @@ button:disabled {
   padding: 20px;
   border-radius: 22px;
   background: var(--soft);
+}
+.sort-filter {
+  grid-column: 1 / -1;
+}
+.sort-filter__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sort-filter__choices button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+.sort-filter__choices button.is-selected {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: var(--background);
 }
 .library-filters .input {
   min-width: 0;
@@ -898,6 +984,123 @@ button:disabled {
   flex-wrap: wrap;
   gap: 15px;
   margin-top: 20px;
+}
+.catalog-filters .star-rating {
+  flex: 1 1 300px;
+}
+.search-autocomplete {
+  position: relative;
+  z-index: 3;
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: min(60vh, 500px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 16px 35px #152b2630;
+}
+.suggestion {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.suggestion__poster {
+  width: 74px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  grid-column: 1;
+  grid-row: 1 / span 5;
+}
+.suggestion__title {
+  grid-column: 2;
+}
+.suggestion__rating {
+  grid-column: 3;
+}
+.suggestion__length {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.suggestion .trailer-link {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+.suggestion:last-child {
+  border-bottom: 0;
+}
+.suggestion:hover,
+.suggestion:focus-visible {
+  background: var(--soft);
+}
+.suggestion__title {
+  font-weight: 800;
+}
+.suggestion__title small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.suggestion__rating {
+  color: var(--wine);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.suggestion__providers {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.suggestion__add {
+  grid-column: 2 / -1;
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--wine);
+  font-weight: 700;
+}
+.catalog-region-card {
+  margin-top: 18px;
+}
+.catalog-region-card .field-label {
+  max-width: 330px;
+}
+.top-series {
+  margin-bottom: 58px;
+}
+.top-series .section-heading--row {
+  margin-bottom: 23px;
+}
+.top-series h1 {
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  margin-bottom: 10px;
+}
+.top-series .section-heading p:last-child {
+  margin-bottom: 0;
+}
+.catalog-notice {
+  padding: 22px;
+  background: var(--soft);
+  border-radius: 16px;
+  color: var(--muted);
+}
+.search-input:focus-within {
+  outline: 3px solid #ec796b;
+  outline-offset: 3px;
 }
 .catalog-filters .field-label {
   min-width: 180px;
@@ -1019,7 +1222,7 @@ button:disabled {
     height: 36px;
   }
   .page {
-    padding: 28px 22px 48px;
+    padding: 28px 20px 55px;
   }
   .home-discover {
     align-items: start;
@@ -1072,8 +1275,18 @@ button:disabled {
     flex-direction: column;
   }
   .library-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 14px;
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .suggestion {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .suggestion__poster {
+    width: 64px;
+  }
+  .suggestion__rating {
+    grid-column: 2;
+    grid-row: auto;
   }
   .details-layout {
     grid-template-columns: 1fr;

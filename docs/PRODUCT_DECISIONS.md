@@ -2,7 +2,7 @@
 
 Respuestas confirmadas por el propietario el 6 de diciembre de 2026:
 
-1. **Inicio:** «Las últimas que ha añadido» significa los últimos títulos incorporados a la biblioteca personal, no novedades del catálogo.
+1. **Inicio:** «Las últimas que ha añadido» significa los últimos títulos incorporados a la biblioteca personal. En la revisión del 7 de diciembre de 2026 se añadió además una sección separada con series recientes mejor valoradas por TMDB.
 2. **Datos personales:** comenzar con almacenamiento local y copia de seguridad JSON. La sincronización entre móviles queda para una fase posterior.
 3. **TMDB:** el token se configurará después. La biblioteca debe funcionar mientras tanto.
 

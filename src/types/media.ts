@@ -25,6 +25,7 @@ export interface LibraryEntry {
   platformId: number | null
   favorite: boolean
   runtimeMinutes: number | null
+  episodeCount?: number | null
   createdAt: string
   updatedAt: string
 }

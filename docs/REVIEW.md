@@ -3,7 +3,7 @@
 ## Hecho ahora
 
 - La interfaz separa catálogo remoto e historial personal. La biblioteca funciona sin token ni red.
-- Inicio muestra datos personales reales y no inventa recomendaciones ni estadísticas.
+- Inicio muestra datos personales reales y una lista de series recientes valoradas por TMDB; no inventa recomendaciones ni estadísticas.
 - El proxy mantiene el token fuera del navegador; la búsqueda utiliza caché y muestra errores comprensibles.
 - El formulario concentra el alta y edición para evitar pantallas complejas.
 - La copia JSON se valida y se fusiona con los títulos locales sin borrar los anteriores.

@@ -12,10 +12,13 @@
 - [x] Búsqueda y descubrimiento de TMDB con filtros y paginación cuando se configure el token.
 - [x] Ficha de película o serie y disponibilidad de España por suscripción, alquiler y compra.
 - [x] Altas manuales, estados, notas, opinión, favoritas y puntuación con medias estrellas.
-- [x] Últimos títulos añadidos en Inicio.
+- [x] Series recientes mejor valoradas por TMDB y últimos títulos añadidos en Inicio.
+- [x] Sugerencias de búsqueda con año, valoración y disponibilidad en España; estrellas interactivas y filtros de biblioteca simplificados.
+- [x] Portadas en sugerencias, tráileres y duración o capítulos en las tarjetas; catálogo filtrado por disponibilidad del país, con España por defecto.
 - [x] Filtros de biblioteca por texto, tipo, plataforma, género y puntuación.
 - [x] Exportación e importación JSON sin borrar títulos existentes.
-- [ ] Configurar el token de TMDB y validar el catálogo en entorno real.
+- [x] Configurar el token de TMDB y validar el catálogo en el entorno local.
+- [ ] Configurar el token en el hosting y validar el catálogo publicado.
 - [ ] Validar en un móvil Android y un iPhone la instalación y las actualizaciones PWA.
 
 ## Próximas fases

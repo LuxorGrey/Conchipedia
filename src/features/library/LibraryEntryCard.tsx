@@ -1,7 +1,12 @@
-import { Heart, Pencil, Trash2 } from 'lucide-react'
+import { Heart, Pencil, Star, StarHalf, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { PLATFORMS } from '../../constants/platforms'
-import { tmdbCatalog } from '../../services/tmdb/client'
+import {
+  mediaLength,
+  tmdbCatalog,
+  trailerUrl
+} from '../../services/tmdb/client'
 import type { LibraryEntry } from '../../types/media'
 import { Badge, Button, Card } from '../../components/ui'
 
@@ -21,6 +26,14 @@ export function LibraryEntryCard({
   onDelete?: () => void
 }) {
   const poster = tmdbCatalog.image(entry.media.posterPath)
+  const details = useQuery({
+    queryKey: ['media-details', entry.media.mediaType, entry.media.id],
+    enabled: entry.media.id > 0,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+    queryFn: () => tmdbCatalog.details(entry.media.mediaType, entry.media.id)
+  })
+  const trailer = trailerUrl(details.data)
   const platform = PLATFORMS.find((item) => item.id === entry.platformId)
   return (
     <Card className="library-card">
@@ -53,14 +66,46 @@ export function LibraryEntryCard({
             .filter(Boolean)
             .join(' · ')}
         </p>
+        <p className="library-card__details">
+          {mediaLength(
+            entry.media.mediaType,
+            details.data,
+            entry.runtimeMinutes,
+            entry.episodeCount
+          )}
+        </p>
         {entry.rating && (
-          <p className="library-card__rating">
-            ★ {entry.rating.toLocaleString('es-ES')} / 5{' '}
-            <span>Tu puntuación</span>
-          </p>
+          <div
+            className="library-card__rating"
+            aria-label={`Tu puntuación: ${entry.rating.toLocaleString('es-ES')} de 5 estrellas`}
+          >
+            <span className="rating-stars" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) =>
+                entry.rating! >= index + 1 ? (
+                  <Star key={index} fill="currentColor" />
+                ) : entry.rating! >= index + 0.5 ? (
+                  <StarHalf key={index} fill="currentColor" />
+                ) : (
+                  <Star key={index} />
+                )
+              )}
+            </span>
+            <span>{entry.rating.toLocaleString('es-ES')} / 5</span>
+          </div>
         )}
         {entry.notes && <p className="library-card__notes">{entry.notes}</p>}
         <div className="library-card__actions">
+          {trailer && (
+            <a
+              className="button button--secondary"
+              href={trailer}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ver tráiler de ${entry.media.title}`}
+            >
+              Ver tráiler ↗
+            </a>
+          )}
           {onEdit && (
             <Button variant="secondary" onClick={onEdit}>
               <Pencil size={17} /> Editar

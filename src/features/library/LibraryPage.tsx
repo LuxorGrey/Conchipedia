@@ -54,6 +54,13 @@ export function LibraryPage() {
       }),
     [library.data, filter, selected]
   )
+  const genres = useMemo(
+    () =>
+      [
+        ...new Set((library.data ?? []).flatMap((entry) => entry.genres ?? []))
+      ].sort((a, b) => a.localeCompare(b, 'es')),
+    [library.data]
+  )
   return (
     <div className="page narrow-page">
       <div className="page-title-row">
@@ -95,7 +102,7 @@ export function LibraryPage() {
               })
             }
           >
-            <option value="all">Películas y series</option>
+            <option value="all">Todos</option>
             <option value="movie">Películas</option>
             <option value="tv">Series</option>
           </select>
@@ -140,32 +147,47 @@ export function LibraryPage() {
         </label>
         <label className="field-label">
           Género
-          <input
+          <select
             className="input"
             value={filter.genre}
             onChange={(event) =>
               setFilter({ ...filter, genre: event.target.value })
             }
-            placeholder="Comedia…"
-          />
-        </label>
-        <label className="field-label">
-          Ordenar
-          <select
-            className="input"
-            value={filter.sort}
-            onChange={(event) =>
-              setFilter({
-                ...filter,
-                sort: event.target.value as LibraryFilter['sort']
-              })
-            }
           >
-            <option value="recent">Añadidas recientemente</option>
-            <option value="rating">Mejor puntuadas</option>
-            <option value="title">Título A-Z</option>
+            <option value="">Todos los géneros</option>
+            {genres.map((genre) => (
+              <option key={genre} value={genre}>
+                {genre}
+              </option>
+            ))}
           </select>
         </label>
+        <div
+          className="field-label sort-filter"
+          role="group"
+          aria-label="Ordenar biblioteca"
+        >
+          <span>Ordenar</span>
+          <div className="sort-filter__choices">
+            {(
+              [
+                ['recent', 'Recientes'],
+                ['rating', 'Mejor puntuadas'],
+                ['title', 'A–Z']
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={filter.sort === value ? 'is-selected' : ''}
+                aria-pressed={filter.sort === value}
+                onClick={() => setFilter({ ...filter, sort: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       {library.isPending ? (
         <Skeleton />

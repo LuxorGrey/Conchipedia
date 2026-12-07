@@ -76,6 +76,7 @@ export function createManualEntry(
     platformId: null,
     favorite: false,
     runtimeMinutes: null,
+    episodeCount: null,
     createdAt: now,
     updatedAt: now
   }

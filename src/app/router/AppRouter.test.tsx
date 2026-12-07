@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, test, vi } from 'vitest'
 import { HomePage } from '../../features/home/HomePage'
@@ -9,9 +10,15 @@ vi.mock('../../features/library/useLibrary', () => ({
 
 test('muestra la entrada principal en español', () => {
   render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    </QueryClientProvider>
   )
   expect(
     screen.getByRole('heading', { name: 'Lo último en tu biblioteca' })

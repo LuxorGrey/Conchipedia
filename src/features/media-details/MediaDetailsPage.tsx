@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { Button, EmptyState, Skeleton } from '../../components/ui'
-import { tmdbCatalog, type Provider } from '../../services/tmdb/client'
+import {
+  mediaLength,
+  tmdbCatalog,
+  trailerUrl,
+  type Provider
+} from '../../services/tmdb/client'
+import { regionName, useCatalogRegion } from '../../services/tmdb/region'
 import type { LibraryEntry, MediaType } from '../../types/media'
 import { EntryEditor } from '../library/EntryEditor'
 import { useLibrary, useSaveEntry } from '../library/useLibrary'
@@ -36,6 +42,7 @@ function ProviderGroup({
 }
 
 export function MediaDetailsPage() {
+  const region = useCatalogRegion()
   const { mediaType, id } = useParams()
   const valid =
     (mediaType === 'movie' || mediaType === 'tv') &&
@@ -44,14 +51,14 @@ export function MediaDetailsPage() {
   const kind = mediaType as MediaType
   const mediaId = Number(id)
   const details = useQuery({
-    queryKey: ['details', kind, mediaId],
+    queryKey: ['details', kind, mediaId, region],
     enabled: valid,
     queryFn: async () => {
       const [item, providers] = await Promise.all([
         tmdbCatalog.details(kind, mediaId),
         tmdbCatalog.providers(kind, mediaId)
       ])
-      return { item, providers: providers.results.ES }
+      return { item, providers: providers.results[region] }
     },
     staleTime: 30 * 60 * 1000,
     refetchInterval: 30 * 60 * 1000
@@ -109,6 +116,7 @@ export function MediaDetailsPage() {
     platformId: null,
     favorite: false,
     runtimeMinutes: item.runtime ?? item.episode_run_time?.[0] ?? null,
+    episodeCount: item.number_of_episodes ?? null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   }
@@ -137,17 +145,29 @@ export function MediaDetailsPage() {
           <h1>{title}</h1>
           <p className="details-meta">
             {item.genres?.map((genre) => genre.name).join(' · ')}
-            {item.runtime
-              ? ` · ${item.runtime} min`
-              : item.number_of_seasons
-                ? ` · ${item.number_of_seasons} temporadas`
-                : ''}
+            {' · '}
+            {mediaLength(kind, item)}
+            {kind === 'tv' && item.number_of_seasons
+              ? ` · ${item.number_of_seasons} temporadas`
+              : ''}
           </p>
           <p className="details-rating">
             ★ {item.vote_average.toFixed(1)} / 10{' '}
             <span>Valoración general de TMDB</span>
           </p>
           <p>{item.overview || 'No hay sinopsis disponible en español.'}</p>
+          {trailerUrl(item) ? (
+            <a
+              className="button button--secondary"
+              href={trailerUrl(item)!}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver tráiler ↗
+            </a>
+          ) : (
+            <p className="trailer-unavailable">Tráiler no disponible</p>
+          )}
           <div className="details-actions">
             <Button
               onClick={() =>
@@ -166,7 +186,7 @@ export function MediaDetailsPage() {
             </Button>
           </div>
           <section className="availability">
-            <h2>Dónde verla en España</h2>
+            <h2>Dónde verla en {regionName(region)}</h2>
             {providers ? (
               <>
                 <ProviderGroup
@@ -192,7 +212,9 @@ export function MediaDetailsPage() {
                 )}
               </>
             ) : (
-              <p>No hay información de disponibilidad para España.</p>
+              <p>
+                No hay información de disponibilidad para {regionName(region)}.
+              </p>
             )}
             <p className="availability-note">
               Datos facilitados por TMDB y JustWatch. La disponibilidad puede
