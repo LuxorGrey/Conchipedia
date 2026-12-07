@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Button, EmptyState, Skeleton } from '../../components/ui'
 import {
   mediaLength,
+  safeExternalUrl,
   tmdbCatalog,
   trailerUrl,
   type Provider
@@ -115,6 +116,7 @@ export function MediaDetailsPage() {
     watchedAt: null,
     platformId: null,
     favorite: false,
+    watchedWithOscar: false,
     runtimeMinutes: item.runtime ?? item.episode_run_time?.[0] ?? null,
     episodeCount: item.number_of_episodes ?? null,
     createdAt: new Date().toISOString(),
@@ -200,12 +202,12 @@ export function MediaDetailsPage() {
                 ) && (
                   <p>No aparece disponible en las plataformas consultadas.</p>
                 )}
-                {providers.link && (
+                {safeExternalUrl(providers.link) && (
                   <a
                     className="back-link"
-                    href={providers.link}
+                    href={safeExternalUrl(providers.link)!}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                   >
                     Comprobar disponibilidad actual ↗
                   </a>

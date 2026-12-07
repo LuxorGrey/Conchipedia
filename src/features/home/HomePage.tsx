@@ -1,12 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Skeleton } from '../../components/ui'
-import { tmdbCatalog } from '../../services/tmdb/client'
+import { CatalogError, tmdbCatalog } from '../../services/tmdb/client'
+import { Button } from '../../components/ui'
 import { regionName, useCatalogRegion } from '../../services/tmdb/region'
 import { CatalogTile } from '../search/CatalogTile'
 import { LibraryEntryCard } from '../library/LibraryEntryCard'
 import { useLibrary } from '../library/useLibrary'
+import conchiPortrait from '../../assets/Conchi.png'
 
 export function HomePage() {
   const library = useLibrary()
@@ -22,11 +23,35 @@ export function HomePage() {
     .slice(0, 3)
   return (
     <div className="page home-page">
+      <section className="home-hero" aria-labelledby="home-hero-heading">
+        <div className="home-hero__copy">
+          <p className="home-hero__kicker">Conchipedia para Conchi</p>
+          <h1 id="home-hero-heading">Tu próxima historia empieza aquí.</h1>
+          <p>
+            Encuentra qué ver esta noche y guarda las historias que quieras
+            recordar.
+          </p>
+          <div className="home-hero__actions">
+            <Link className="button button--primary" to="/buscar">
+              Buscar qué ver
+            </Link>
+            <Link className="button button--secondary" to="/biblioteca">
+              Mi biblioteca
+            </Link>
+          </div>
+        </div>
+        <img
+          className="home-hero__portrait"
+          src={conchiPortrait}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+        />
+      </section>
       <section className="top-series" aria-labelledby="top-series-heading">
         <div className="section-heading section-heading--row">
           <div>
-            <p className="welcome__greeting">Hola, Conchi</p>
-            <h1 id="top-series-heading">Series recientes mejor valoradas</h1>
+            <h2 id="top-series-heading">Series recientes mejor valoradas</h2>
             <p>
               Estrenos de los últimos seis meses disponibles en{' '}
               {regionName(region)}, con al menos 30 votos en TMDB.
@@ -37,11 +62,23 @@ export function HomePage() {
           </Link>
         </div>
         {series.isPending ? (
-          <Skeleton />
+          <div className="catalog-grid" aria-label="Cargando series">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div className="poster-skeleton" key={index} />
+            ))}
+          </div>
         ) : series.isError ? (
-          <p className="catalog-notice">
-            Conecta el catálogo TMDB para descubrir series recientes.
-          </p>
+          <div className="catalog-notice" role="alert">
+            <p>
+              {series.error instanceof CatalogError &&
+              series.error.status === 503
+                ? 'Conecta el catálogo TMDB para descubrir series recientes.'
+                : 'No se pudieron cargar las series. Inténtalo de nuevo.'}
+            </p>
+            <Button variant="secondary" onClick={() => void series.refetch()}>
+              Reintentar
+            </Button>
+          </div>
         ) : series.data.length ? (
           <div className="catalog-grid">
             {series.data.map((media) => (
@@ -57,7 +94,7 @@ export function HomePage() {
       <section className="recent-section" aria-labelledby="recent-heading">
         <div className="section-heading section-heading--row">
           <div>
-            <h1 id="recent-heading">Lo último en tu biblioteca</h1>
+            <h2 id="recent-heading">Lo último en tu biblioteca</h2>
           </div>
           <Link className="button button--secondary" to="/biblioteca">
             Ver biblioteca
@@ -77,15 +114,6 @@ export function HomePage() {
             </Link>
           </div>
         )}
-      </section>
-      <section className="home-discover">
-        <div>
-          <h2>¿Buscamos algo para ver?</h2>
-          <p>Explora películas y series a tu ritmo.</p>
-        </div>
-        <Link className="button button--primary" to="/buscar">
-          Buscar títulos <ArrowRight size={20} aria-hidden="true" />
-        </Link>
       </section>
       <p className="attribution">
         Información de películas y series proporcionada por TMDB. Disponibilidad

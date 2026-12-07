@@ -55,6 +55,7 @@ export function LibraryEntryCard({
           {entry.favorite && (
             <Heart size={18} fill="currentColor" aria-label="Favorita" />
           )}
+          {entry.watchedWithOscar && <Badge>Visto con Oscar</Badge>}
         </div>
         <h3>{entry.media.title}</h3>
         <p className="library-card__details">

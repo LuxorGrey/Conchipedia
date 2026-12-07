@@ -5,6 +5,8 @@
 - La interfaz separa catálogo remoto e historial personal. La biblioteca funciona sin token ni red.
 - Inicio muestra datos personales reales y una lista de series recientes valoradas por TMDB; no inventa recomendaciones ni estadísticas.
 - El proxy mantiene el token fuera del navegador; la búsqueda utiliza caché y muestra errores comprensibles.
+- El proxy limita rutas y parámetros, y rechaza enlaces externos que no usan HTTP o HTTPS. `npm audit --omit=dev` no encontró vulnerabilidades en las dependencias de producción durante esta revisión.
+- La interfaz se revisó en anchos de 320 a 1440 px; la marca «Visto con Oscar» se guarda en el historial y en las copias JSON.
 - El formulario concentra el alta y edición para evitar pantallas complejas.
 - La copia JSON se valida y se fusiona con los títulos locales sin borrar los anteriores.
 - El logo combina una libreta de cine y palomitas y se reutiliza como icono PWA.

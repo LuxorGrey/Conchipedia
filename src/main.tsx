@@ -4,11 +4,9 @@ import { registerSW } from 'virtual:pwa-register'
 import { AppProviders } from './app/providers/AppProviders'
 import { AppRouter } from './app/router/AppRouter'
 import './styles/index.css'
+import './styles/cinema.css'
 
-document.documentElement.dataset.theme =
-  localStorage.getItem('conchipedia-theme') ?? 'light'
-document.documentElement.dataset.palette =
-  localStorage.getItem('conchipedia-palette') ?? 'sage'
+document.documentElement.dataset.theme = 'dark'
 
 const updateSW = registerSW({
   onRegisteredSW(_url, registration) {

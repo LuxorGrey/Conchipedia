@@ -38,6 +38,9 @@ export function EntryEditor({
   const [notes, setNotes] = useState(entry?.notes ?? '')
   const [opinion, setOpinion] = useState(entry?.opinion ?? '')
   const [favorite, setFavorite] = useState(entry?.favorite ?? false)
+  const [watchedWithOscar, setWatchedWithOscar] = useState(
+    entry?.watchedWithOscar ?? false
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -73,6 +76,7 @@ export function EntryEditor({
       notes: notes.trim(),
       opinion: opinion.trim(),
       favorite,
+      watchedWithOscar,
       updatedAt: now
     }
     setSaving(true)
@@ -132,9 +136,11 @@ export function EntryEditor({
             <select
               className="input"
               value={status}
-              onChange={(event) =>
-                setStatus(event.target.value as LibraryStatus)
-              }
+              onChange={(event) => {
+                const next = event.target.value as LibraryStatus
+                setStatus(next)
+                if (next !== 'seen') setWatchedWithOscar(false)
+              }}
             >
               <option value="watchlist">Pendiente</option>
               <option value="watching">La estoy viendo</option>
@@ -232,6 +238,17 @@ export function EntryEditor({
             onChange={(event) => setFavorite(event.target.checked)}
           />{' '}
           Marcar como favorita
+        </label>
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={watchedWithOscar}
+            onChange={(event) => {
+              setWatchedWithOscar(event.target.checked)
+              if (event.target.checked) setStatus('seen')
+            }}
+          />
+          Visto con Oscar
         </label>
         {error && (
           <p role="alert" className="form-error">

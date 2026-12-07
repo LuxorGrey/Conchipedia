@@ -3,7 +3,8 @@
 ## Base e instalación
 
 - [x] Stack React, TypeScript, Vite, Tailwind, Query y Router.
-- [x] Layout adaptable, cuatro destinos y ajustes de tema.
+- [x] Layout adaptable, cuatro destinos y navegación táctil.
+- [x] Diseño oscuro de cine, portada personal y revisión de anchos móviles, tableta y escritorio.
 - [x] PWA instalable con iconos y actualización ofrecida sin reinstalar.
 - [x] Proxy para TMDB, persistencia IndexedDB y documentación.
 
@@ -12,6 +13,7 @@
 - [x] Búsqueda y descubrimiento de TMDB con filtros y paginación cuando se configure el token.
 - [x] Ficha de película o serie y disponibilidad de España por suscripción, alquiler y compra.
 - [x] Altas manuales, estados, notas, opinión, favoritas y puntuación con medias estrellas.
+- [x] Marca personal «Visto con Oscar» persistida en la biblioteca y en las copias JSON.
 - [x] Series recientes mejor valoradas por TMDB y últimos títulos añadidos en Inicio.
 - [x] Sugerencias de búsqueda con año, valoración y disponibilidad en España; estrellas interactivas y filtros de biblioteca simplificados.
 - [x] Portadas en sugerencias, tráileres y duración o capítulos en las tarjetas; catálogo filtrado por disponibilidad del país, con España por defecto.

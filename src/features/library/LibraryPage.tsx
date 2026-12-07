@@ -19,7 +19,8 @@ const sections = [
   'Vistas',
   'Pendientes',
   'Viendo',
-  'Favoritas'
+  'Favoritas',
+  'Con Oscar'
 ] as const
 const statusBySection: Record<
   (typeof sections)[number],
@@ -29,7 +30,8 @@ const statusBySection: Record<
   Vistas: 'seen',
   Pendientes: 'watchlist',
   Viendo: 'watching',
-  Favoritas: 'favorite'
+  Favoritas: 'favorite',
+  'Con Oscar': 'withOscar'
 }
 
 export function LibraryPage() {

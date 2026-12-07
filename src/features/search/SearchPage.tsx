@@ -124,6 +124,7 @@ export function SearchPage() {
         watchedAt: null,
         platformId,
         favorite: false,
+        watchedWithOscar: false,
         runtimeMinutes:
           details?.runtime ?? details?.episode_run_time?.[0] ?? null,
         episodeCount: details?.number_of_episodes ?? null,
@@ -208,6 +209,7 @@ export function SearchPage() {
       <div className="search-autocomplete">
         <SearchInput
           value={query}
+          maxLength={150}
           onChange={(event) => updateQuery(event.target.value)}
           autoComplete="off"
           aria-controls="title-suggestions"

@@ -2,7 +2,7 @@ import type { LibraryEntry, LibraryStatus, MediaType } from '../../types/media'
 
 export type LibraryFilter = {
   query: string
-  status: LibraryStatus | 'all' | 'favorite'
+  status: LibraryStatus | 'all' | 'favorite' | 'withOscar'
   mediaType: MediaType | 'all'
   platformId: number | 'all'
   minRating: number
@@ -22,7 +22,9 @@ export function filterLibrary(
         filter.status === 'all' ||
         (filter.status === 'favorite'
           ? entry.favorite
-          : entry.status === filter.status)
+          : filter.status === 'withOscar'
+            ? entry.watchedWithOscar === true
+            : entry.status === filter.status)
       return (
         statusMatch &&
         (filter.mediaType === 'all' ||
@@ -75,6 +77,7 @@ export function createManualEntry(
     watchedAt: null,
     platformId: null,
     favorite: false,
+    watchedWithOscar: false,
     runtimeMinutes: null,
     episodeCount: null,
     createdAt: now,

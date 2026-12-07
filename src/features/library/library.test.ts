@@ -23,3 +23,21 @@ test('encuentra títulos por tipo, plataforma y valoración personal', () => {
   })
   expect(results.map((entry) => entry.media.title)).toEqual(['La película'])
 })
+
+test('filtra las películas vistas con Oscar', () => {
+  const together = {
+    ...createManualEntry('Juntos', 'movie'),
+    watchedWithOscar: true
+  }
+  const alone = createManualEntry('A solas', 'movie')
+  const results = filterLibrary([together, alone], {
+    query: '',
+    status: 'withOscar',
+    mediaType: 'all',
+    platformId: 'all',
+    minRating: 0,
+    genre: '',
+    sort: 'recent'
+  })
+  expect(results.map((entry) => entry.media.title)).toEqual(['Juntos'])
+})

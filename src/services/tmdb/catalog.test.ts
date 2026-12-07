@@ -3,6 +3,7 @@ import { getCatalogRegion, setCatalogRegion } from './region'
 import {
   hasAvailability,
   mediaLength,
+  safeExternalUrl,
   trailerUrl,
   type TmdbDetails
 } from './client'
@@ -13,6 +14,13 @@ test('España es el país inicial y el cambio queda guardado', () => {
   expect(getCatalogRegion()).toBe('ES')
   setCatalogRegion('PT')
   expect(getCatalogRegion()).toBe('PT')
+})
+
+test('rechaza enlaces externos que no son HTTP', () => {
+  expect(safeExternalUrl('javascript:alert(1)')).toBeNull()
+  expect(safeExternalUrl('https://www.themoviedb.org/movie/1')).toBe(
+    'https://www.themoviedb.org/movie/1'
+  )
 })
 
 test('solo hay disponibilidad si existe una oferta en el país', () => {

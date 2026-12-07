@@ -1,13 +1,13 @@
 # Conchipedia
 
-Conchipedia es una pequeña biblioteca personal de películas y series para Conchi. Está diseñada para instalarse desde el navegador del móvil como una app, con botones grandes, navegación sencilla y tema claro u oscuro.
+Conchipedia es una pequeña biblioteca personal de películas y series para Conchi. Está diseñada primero para el móvil, con una interfaz oscura de cine, botones grandes y navegación sencilla.
 
 ## Qué funciona ahora
 
-- **Inicio:** muestra series estrenadas en los últimos seis meses, disponibles en el país seleccionado y mejor valoradas por usuarios de TMDB (con al menos 30 votos), además de los tres títulos añadidos más recientemente a la biblioteca. Sin token, la sección de series muestra un aviso y la biblioteca sigue funcionando.
-- **Mi biblioteca:** permite añadir, editar y eliminar películas y series, marcarlas como vistas, pendientes o en curso, elegir plataforma, añadir géneros, poner una puntuación personal de 0,5 a 5, guardar una nota o una opinión y marcarlas como favoritas. Incluye filtros por título o nota, tipo, plataforma, género y puntuación, además de ordenación.
+- **Inicio:** abre con la ilustración personal de Conchi y muestra una fila desplazable de series estrenadas en los últimos seis meses, disponibles en el país seleccionado y mejor valoradas por usuarios de TMDB (con al menos 30 votos). También muestra los tres títulos añadidos más recientemente a la biblioteca. Sin token, la sección de series muestra un aviso y la biblioteca sigue funcionando.
+- **Mi biblioteca:** permite añadir, editar y eliminar películas y series, marcarlas como vistas, pendientes o en curso, elegir plataforma, añadir géneros, poner una puntuación personal de 0,5 a 5, guardar una nota o una opinión y marcarlas como favoritas o **Visto con Oscar**. Incluye filtros por título o nota, tipo, plataforma, género, puntuación y títulos vistos con Oscar, además de ordenación.
 - **Buscar:** consulta TMDB en español cuando se configura su token y solo muestra resultados con ofertas de suscripción, alquiler o compra en el país elegido. Al escribir dos letras aparecen sugerencias con portada, título, año, puntuación TMDB, duración o número de capítulos y plataformas. Desde cada sugerencia se puede añadir a pendientes con un toque. Las tarjetas muestran duración o capítulos y un enlace al tráiler cuando TMDB lo proporciona. Si TMDB no está configurado, la biblioteca manual sigue funcionando.
-- **Ajustes:** país del catálogo con España como valor inicial, tres paletas claras (Salvia, Azul tranquilo y Arena), modo oscuro o automático; exportación e importación de una copia JSON. La importación conserva los títulos existentes y actualiza duplicados solo cuando la copia es más reciente.
+- **Ajustes:** país del catálogo con España como valor inicial y exportación e importación de una copia JSON. La importación conserva los títulos existentes y actualiza duplicados solo cuando la copia es más reciente.
 - **PWA:** manifest, iconos personalizados y service worker. Se puede instalar desde un navegador compatible y recibe nuevas versiones desde el hosting. La actualización se ofrece mediante un aviso para no interrumpir una operación en curso.
 
 **Todavía no hay sincronización entre móviles ni estadísticas anuales.** Los datos personales viven en el dispositivo y pueden perderse si se borran los datos del navegador. Descarga una copia JSON periódicamente desde Ajustes.

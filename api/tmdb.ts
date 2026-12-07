@@ -17,6 +17,69 @@ const ALLOWED_PARAMS = new Set([
 ])
 const ALLOWED_REGIONS = new Set(['ES', 'PT', 'FR', 'GB', 'US'])
 
+export function validCatalogRequest(path: string, params: URLSearchParams) {
+  if (
+    !ALLOWED_PATH.test(path) ||
+    params.toString().length > 1000 ||
+    params.getAll('path').length !== 1
+  )
+    return false
+  const isDiscover = path.startsWith('/discover/')
+  const isSearch = path.startsWith('/search/')
+  const isDetails = /^\/(?:movie|tv)\/\d+$/.test(path)
+  for (const [key, value] of params) {
+    if (key === 'path') continue
+    if (!ALLOWED_PARAMS.has(key) || params.getAll(key).length !== 1)
+      return false
+    if (
+      key === 'page' &&
+      (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 500)
+    )
+      return false
+    if (
+      key === 'query' &&
+      (!isSearch ||
+        value.length < 1 ||
+        value.length > 150 ||
+        [...value].some((char) => char.charCodeAt(0) < 32))
+    )
+      return false
+    if (key === 'watch_region' && (!isDiscover || !ALLOWED_REGIONS.has(value)))
+      return false
+    if (
+      key === 'sort_by' &&
+      (!isDiscover || !['popularity.desc', 'vote_average.desc'].includes(value))
+    )
+      return false
+    if (
+      key === 'with_watch_providers' &&
+      (!isDiscover || !/^\d{1,6}(?:\|\d{1,6}){0,30}$/.test(value))
+    )
+      return false
+    if (
+      key === 'with_watch_monetization_types' &&
+      (!isDiscover || value !== 'flatrate|rent|buy')
+    )
+      return false
+    if (
+      (key === 'first_air_date.gte' || key === 'first_air_date.lte') &&
+      (path !== '/discover/tv' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    )
+      return false
+    if (key === 'vote_count.gte' && (!isDiscover || !/^\d{1,5}$/.test(value)))
+      return false
+    if (key === 'append_to_response' && (!isDetails || value !== 'videos'))
+      return false
+    if (
+      key === 'include_video_language' &&
+      (!isDetails || value !== 'es,en,null')
+    )
+      return false
+    if (key === 'page' && !(isDiscover || isSearch)) return false
+  }
+  return !isSearch || Boolean(params.get('query'))
+}
+
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse
@@ -34,7 +97,7 @@ export default async function handler(
   }
   const input = new URL(req.url ?? '/', 'http://localhost')
   const path = input.searchParams.get('path') ?? ''
-  if (!ALLOWED_PATH.test(path)) {
+  if (!validCatalogRequest(path, input.searchParams)) {
     res.writeHead(400).end()
     return
   }
@@ -43,21 +106,6 @@ export default async function handler(
   for (const [key, value] of input.searchParams) {
     if (ALLOWED_PARAMS.has(key)) upstream.searchParams.set(key, value)
   }
-  if (
-    upstream.searchParams.get('watch_region') &&
-    !ALLOWED_REGIONS.has(upstream.searchParams.get('watch_region') ?? '')
-  ) {
-    res.writeHead(400).end()
-    return
-  }
-  if (
-    upstream.searchParams.has('append_to_response') &&
-    (path.includes('/watch/providers') ||
-      upstream.searchParams.get('append_to_response') !== 'videos')
-  ) {
-    res.writeHead(400).end()
-    return
-  }
   try {
     const response = await fetch(upstream, {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
@@ -65,6 +113,7 @@ export default async function handler(
     res
       .writeHead(response.status, {
         'Content-Type': 'application/json; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': response.ok
           ? 'public, s-maxage=900, stale-while-revalidate=3600'
           : 'no-store'

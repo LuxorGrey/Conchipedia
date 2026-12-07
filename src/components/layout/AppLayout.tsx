@@ -1,4 +1,4 @@
-import { BookOpen, CalendarHeart, House, Search, Settings2 } from 'lucide-react'
+import { BookOpen, House, Search, Settings2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -6,7 +6,7 @@ const navigation = [
   { to: '/', label: 'Inicio', icon: House },
   { to: '/buscar', label: 'Buscar', icon: Search },
   { to: '/biblioteca', label: 'Mi biblioteca', icon: BookOpen },
-  { to: '/mi-ano', label: 'Mi año', icon: CalendarHeart }
+  { to: '/ajustes', label: 'Ajustes', icon: Settings2 }
 ]
 
 export function AppLayout() {

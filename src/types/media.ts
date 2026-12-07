@@ -24,6 +24,7 @@ export interface LibraryEntry {
   watchedAt: string | null
   platformId: number | null
   favorite: boolean
+  watchedWithOscar?: boolean
   runtimeMinutes: number | null
   episodeCount?: number | null
   createdAt: string

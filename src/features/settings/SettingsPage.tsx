@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, Card } from '../../components/ui'
 import { libraryStorage } from '../../services/storage/library'
 import { useLibrary, LIBRARY_KEY } from '../library/useLibrary'
@@ -11,32 +11,11 @@ import {
   type CatalogRegion
 } from '../../services/tmdb/region'
 
-type Theme = 'light' | 'dark' | 'system'
-type Palette = 'sage' | 'blue' | 'sand'
-const THEME_KEY = 'conchipedia-theme'
-const PALETTE_KEY = 'conchipedia-palette'
-
-function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme
-  localStorage.setItem(THEME_KEY, theme)
-}
-
 export function SettingsPage() {
   const library = useLibrary()
   const client = useQueryClient()
   const [backupMessage, setBackupMessage] = useState('')
   const region = useCatalogRegion()
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(THEME_KEY) as Theme | null) ?? 'light'
-  )
-  const [palette, setPalette] = useState<Palette>(
-    () => (localStorage.getItem(PALETTE_KEY) as Palette | null) ?? 'sage'
-  )
-  useEffect(() => applyTheme(theme), [theme])
-  useEffect(() => {
-    document.documentElement.dataset.palette = palette
-    localStorage.setItem(PALETTE_KEY, palette)
-  }, [palette])
   function exportBackup() {
     const blob = new Blob([createBackup(library.data ?? [])], {
       type: 'application/json'
@@ -73,58 +52,9 @@ export function SettingsPage() {
   return (
     <div className="page narrow-page">
       <h1>Ajustes</h1>
-      <p className="page-intro">Haz que Conchipedia se sienta como tuya.</p>
-      <Card className="settings-card">
-        <h2>Aspecto</h2>
-        <p>Elige los colores que te resulten más cómodos.</p>
-        <div
-          className="palette-options"
-          role="group"
-          aria-label="Estilo de color"
-        >
-          {(
-            [
-              ['sage', 'Salvia'],
-              ['blue', 'Azul tranquilo'],
-              ['sand', 'Arena']
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`palette-choice palette-choice--${value}`}
-              aria-pressed={palette === value}
-              onClick={() => setPalette(value)}
-            >
-              <span className="palette-choice__swatch" aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="settings-label">Luminosidad</p>
-        <div
-          className="settings-options"
-          role="group"
-          aria-label="Tema de color"
-        >
-          {(
-            [
-              ['light', 'Claro'],
-              ['dark', 'Oscuro'],
-              ['system', 'Automático']
-            ] as const
-          ).map(([value, label]) => (
-            <Button
-              key={value}
-              variant={theme === value ? 'primary' : 'secondary'}
-              aria-pressed={theme === value}
-              onClick={() => setTheme(value)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      </Card>
+      <p className="page-intro">
+        Elige el país del catálogo y guarda una copia de tu biblioteca.
+      </p>
       <Card className="settings-card catalog-region-card">
         <h2>País del catálogo</h2>
         <p>

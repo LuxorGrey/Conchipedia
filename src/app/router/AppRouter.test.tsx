@@ -23,7 +23,7 @@ test('muestra la entrada principal en español', () => {
   expect(
     screen.getByRole('heading', { name: 'Lo último en tu biblioteca' })
   ).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Buscar títulos/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /Buscar qué ver/ })).toHaveAttribute(
     'href',
     '/buscar'
   )

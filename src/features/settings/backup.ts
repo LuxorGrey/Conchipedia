@@ -47,10 +47,15 @@ function isLibraryEntry(value: unknown): value is LibraryEntry {
     typeof m.title === 'string' &&
     m.title.length > 0 &&
     m.title.length <= 150 &&
-    (m.posterPath === null || typeof m.posterPath === 'string') &&
-    (m.year === null || typeof m.year === 'string') &&
+    (m.posterPath === null ||
+      (typeof m.posterPath === 'string' && m.posterPath.length < 300)) &&
+    (m.year === null || (typeof m.year === 'string' && m.year.length <= 4)) &&
     typeof m.overview === 'string' &&
+    m.overview.length <= 5000 &&
     typeof m.voteAverage === 'number' &&
+    Number.isFinite(m.voteAverage) &&
+    m.voteAverage >= 0 &&
+    m.voteAverage <= 10 &&
     Array.isArray(m.genreIds) &&
     m.genreIds.every((id: unknown) => typeof id === 'number') &&
     ['seen', 'watching', 'watchlist'].includes(String(item.status)) &&
@@ -65,11 +70,20 @@ function isLibraryEntry(value: unknown): value is LibraryEntry {
     typeof item.notes === 'string' &&
     item.notes.length <= 1000 &&
     Array.isArray(item.genres) &&
-    item.genres.every((genre: unknown) => typeof genre === 'string') &&
+    item.genres.length <= 30 &&
+    item.genres.every(
+      (genre: unknown) => typeof genre === 'string' && genre.length <= 100
+    ) &&
     (item.watchedAt === null || typeof item.watchedAt === 'string') &&
     (item.platformId === null || typeof item.platformId === 'number') &&
     typeof item.favorite === 'boolean' &&
-    (item.runtimeMinutes === null || typeof item.runtimeMinutes === 'number') &&
+    (item.watchedWithOscar === undefined ||
+      typeof item.watchedWithOscar === 'boolean') &&
+    (item.runtimeMinutes === null ||
+      (typeof item.runtimeMinutes === 'number' &&
+        Number.isSafeInteger(item.runtimeMinutes) &&
+        item.runtimeMinutes >= 0 &&
+        item.runtimeMinutes <= 1000)) &&
     (item.episodeCount === undefined ||
       item.episodeCount === null ||
       (typeof item.episodeCount === 'number' &&

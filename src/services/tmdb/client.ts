@@ -104,6 +104,18 @@ export function trailerUrl(details: TmdbDetails | undefined) {
     : null
 }
 
+export function safeExternalUrl(value: string | undefined) {
+  if (!value) return null
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
 export function mediaLength(
   mediaType: MediaType,
   details: TmdbDetails | undefined,
